@@ -1,6 +1,6 @@
 # Street Photo API Tests
 
-![tests](https://github.com/iuliiazhur/street-photo-api-tests/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/iuliiazhur/unsplash-api-tests/actions/workflows/tests.yml/badge.svg)
 
 API tests for [Unsplash](https://unsplash.com/developers), a photo platform, using street photography as the theme.
 
@@ -8,7 +8,7 @@ The idea: not only check that the API answers 200, but check that the **photo da
 If I ask for portrait photos, they must be taller than wide. If I ask for black and white photos,
 their main color must be gray. Camera settings must be realistic.
 
-📊 Test report: https://iuliiazhur.github.io/street-photo-api-tests/
+📊 Test report: https://iuliiazhur.github.io/unsplash-api-tests/
 
 ## What is checked
 
