@@ -1,4 +1,4 @@
-# Street Photo API Tests
+# Unsplash API tests
 
 ![tests](https://github.com/iuliiazhur/unsplash-api-tests/actions/workflows/tests.yml/badge.svg)
 
