@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --alluredir=allure-results"
+markers = [
+    "live: sends real requests to api.unsplash.com",
+    "mock: no network, responses are simulated",
+]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
