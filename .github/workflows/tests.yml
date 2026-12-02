@@ -26,9 +26,9 @@ jobs:
         id: pages-artifact
         run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -54,7 +54,7 @@ jobs:
           npm install -g allure-commandline
           allure generate allure-results -o allure-report --clean
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: always() && github.ref == 'refs/heads/main'
         with:
           name: ${{ steps.pages-artifact.outputs.name }}
@@ -72,6 +72,6 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.test.outputs.artifact_name }}
