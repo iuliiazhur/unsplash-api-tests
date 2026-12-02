@@ -2,7 +2,7 @@ import allure
 import pytest
 
 from api.client import errors
-from api.models import Photo, SearchResult
+from api.models import Photo, SearchResult, UserProfile
 from tests.helpers import exposure_seconds, has_camera_data, random_items, random_query
 
 pytestmark = allure.feature("Photo details")
@@ -88,9 +88,10 @@ def test_photographer_profile(api, details):
     response = api.get_user(details.user.username)
 
     assert response.status_code == 200
-    user = response.json()
-    assert user["username"] == details.user.username
-    assert user["id"] == details.user.id
+    user = UserProfile.model_validate(response.json())
+    assert user.username == details.user.username
+    assert user.id == details.user.id
+    assert user.total_photos >= 1, f"{user.username} is the author of {details.id} but has 0 photos"
 
 
 @allure.title("All photos in the photographer's list belong to this photographer")

@@ -6,7 +6,14 @@ import pytest
 
 from api.client import errors
 from api.models import SearchResult
-from tests.helpers import aspect_ratio, is_grayish, random_query, rnd
+from tests.helpers import (
+    SQUARISH_MAX_RATIO,
+    SQUARISH_MIN_RATIO,
+    aspect_ratio,
+    is_grayish,
+    random_query,
+    rnd,
+)
 
 pytestmark = allure.feature("Search photos")
 
@@ -66,7 +73,9 @@ def test_squarish_filter(api):
 
     assert result.results
     for photo in result.results:
-        assert 0.75 <= aspect_ratio(photo) <= 1.33, f"{photo.id} is {photo.width}x{photo.height}"
+        assert SQUARISH_MIN_RATIO <= aspect_ratio(photo) <= SQUARISH_MAX_RATIO, (
+            f"{photo.id} is {photo.width}x{photo.height}"
+        )
 
 
 @allure.title("Color filter black_and_white: main color of every photo is gray")

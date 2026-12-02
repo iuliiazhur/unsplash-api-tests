@@ -12,6 +12,15 @@ class User(BaseModel):
     name: str
 
 
+class UserProfile(BaseModel):
+    """GET /users/:username"""
+
+    id: str
+    username: str = Field(min_length=1)
+    name: str
+    total_photos: int = Field(ge=0)
+
+
 class Urls(BaseModel):
     raw: HttpUrl
     full: HttpUrl
