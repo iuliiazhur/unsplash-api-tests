@@ -14,7 +14,7 @@ their main color must be gray. Camera settings must be realistic.
 
 | Area | Checks |
 |---|---|
-| Search | results and pages, `per_page` boundaries (1, 30, 31), no repeated photos between pages, sorting by date, empty query, word that finds nothing |
+| Search | results and pages, `per_page` boundaries (1, 30, 31), no repeated photos between pages, sorting by date, empty query, a query of random letters finds less than 1% of the results of `street photography` |
 | Filters | `landscape` / `portrait` / `squarish` compared with the real width and height; `black_and_white` compared with the photo's main color |
 | Photo details | same data as in search, camera data (ISO, aperture, shutter speed, focal length) in realistic ranges, valid coordinates, image links |
 | Photographer | profile matches the photo author, all photos in the list belong to this photographer |
@@ -29,6 +29,15 @@ Response structure is checked with Pydantic models ([api/models.py](api/models.p
 different photos. The seed is printed at the start; `TEST_SEED=<seed> pytest` repeats the same run.
 
 **Mock tests** check the test code itself without network: the client, helper functions and models.
+
+## Findings
+
+What the tests found about the API. Details are in [OBSERVATIONS.md](OBSERVATIONS.md).
+
+- `GET /photos/random?count=31` returns 200, although the documented maximum is 30 (#1).
+- `order_by=latest` does not return photos sorted by `created_at` (#2).
+- Identical requests seem to be cached: they do not lower `X-Ratelimit-Remaining` (#4), and after the limit is used up the same request still passes while new ones fail (#5).
+- When the limit is used up, the API returns 403 with the text "Rate Limit Exceeded", not 429 (#6).
 
 ## Stack
 
@@ -74,7 +83,8 @@ pytest -m live      # real API
 4. Report (needs [Allure](https://allurereport.org/docs/install/)): `allure serve allure-results`
 
 **Note:** a new Unsplash app allows 50 requests per hour. One full run uses about 30,
-so run the live tests not more than once an hour.
+so run the live tests not more than once an hour. If the limit is used up, the run stops at the first
+rate limit error instead of failing every remaining test with the same error.
 
 ## CI
 
