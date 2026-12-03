@@ -1,4 +1,5 @@
 import allure
+import pytest
 
 from api.models import Photo
 from tests.helpers import random_query
@@ -33,13 +34,15 @@ def test_max_count(api):
     assert len(response.json()) == 30
 
 
-@allure.title("Boundary: count=31 returns no more than 30 photos")
-def test_count_above_max(api):
-    # The docs say the maximum is 30, but the API returns 200 instead of 400, see OBSERVATIONS.md #1
-    response = api.random_photos(query="street", count=31)
+@pytest.mark.parametrize("count", [31, 100], ids=["max+1", "far above max"])
+@allure.title("Boundary: count={count} above the maximum is cut to 30 photos")
+def test_count_above_max(api, count):
+    # The docs say the maximum is 30. The API returns 200 instead of 400 and silently cuts the list
+    # to 30 photos, see OBSERVATIONS.md #1
+    response = api.random_photos(query="street", count=count)
 
     assert response.status_code == 200
-    assert len(response.json()) <= 30
+    assert len(response.json()) == 30
 
 
 @allure.title("Random portrait photos are taller than wide")

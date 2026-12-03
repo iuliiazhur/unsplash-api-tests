@@ -5,7 +5,7 @@ unexpected behaviour, possible bugs.
 
 | # | Date | Request | Expected | Actual | Severity | Status |
 |---|---|---|---|---|---|---|
-| 1 | 2026-11-25 | GET /photos/random?count=31 | 400 (the documented maximum is 30) | 200 | Minor | Open |
+| 1 | 2026-12-03 | GET /photos/random?count=31 (also 50 and 100) | 400 (the documented maximum is 30), or at least documented cutting to 30 | 200 and exactly 30 photos for 31, 50 and 100. The API silently cuts count to 30: no error and no warning header, so the client cannot tell it got fewer photos than it asked for | Minor | Confirmed |
 | 2 | 2026-11-25 | GET /search/photos?order_by=latest | Photos sorted by created_at, newest first | Order does not match created_at | Minor | Investigating |
 | 3 | 2026-11-25 | GET /search/photos?query=ubuwojmwfnqgwxxkohev (random 20 letters) | 0 results | 10 photos found; earlier zz9894413f4bfb42c9bb9710c4180c678e found 3. Search always finds something, looks like fuzzy or semantic search | Info | Expected behaviour |
 | 4 | 2026-11-25 | Two identical requests | X-Ratelimit-Remaining goes down | Stays at 49, still 49 after ~30 requests. Looks like identical requests are cached and do not count against the limit | Info | Open |

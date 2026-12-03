@@ -18,7 +18,7 @@ their main color must be gray. Camera settings must be realistic.
 | Filters | `landscape` / `portrait` / `squarish` compared with the real width and height; `black_and_white` compared with the photo's main color |
 | Photo details | same data as in search, camera data (ISO, aperture, shutter speed, focal length) in realistic ranges, valid coordinates, image links |
 | Photographer | profile matches the photo author, all photos in the list belong to this photographer |
-| Random photos | one photo vs list, `count` boundaries (5, 30, 31), orientation |
+| Random photos | one photo vs list, `count` boundaries (5, 30, 31, 100), orientation |
 | Access | wrong key, no key, rate limit headers |
 | Negative | unknown photo, unknown photographer, missing query, count above maximum |
 
@@ -34,7 +34,7 @@ different photos. The seed is printed at the start; `TEST_SEED=<seed> pytest` re
 
 What the tests found about the API. Details are in [OBSERVATIONS.md](OBSERVATIONS.md).
 
-- `GET /photos/random?count=31` returns 200, although the documented maximum is 30 (#1).
+- `GET /photos/random` with `count` above 30 (checked 31, 50, 100) returns 200 and silently cuts the list to 30 photos, without an error or a warning (#1).
 - `order_by=latest` does not return photos sorted by `created_at` (#2).
 - Identical requests seem to be cached: they do not lower `X-Ratelimit-Remaining` (#4), and after the limit is used up the same request still passes while new ones fail (#5).
 - When the limit is used up, the API returns 403 with the text "Rate Limit Exceeded", not 429 (#6).
