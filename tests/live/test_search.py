@@ -11,11 +11,25 @@ from tests.helpers import (
     SQUARISH_MIN_RATIO,
     aspect_ratio,
     is_grayish,
+    random_invalid_value,
     random_query,
     rnd,
 )
 
 pytestmark = allure.feature("Search photos")
+
+# Allowed values from the Unsplash docs for GET /search/photos
+ORIENTATIONS = ["landscape", "portrait", "squarish"]
+COLORS = [
+    "black_and_white", "black", "white", "yellow", "orange", "red",
+    "purple", "magenta", "green", "teal", "blue",
+]  # fmt: skip
+ORDER_BY = ["relevant", "latest"]
+
+# Wrong values are random letters picked before the run, so they repeat with the same TEST_SEED
+INVALID_ORIENTATION = random_invalid_value(ORIENTATIONS)
+INVALID_COLOR = random_invalid_value(COLORS)
+INVALID_ORDER_BY = random_invalid_value(ORDER_BY)
 
 
 @allure.title("Search for street photos returns valid results")
@@ -133,3 +147,45 @@ def test_search_without_query(api, query):
 
     assert response.status_code == 400
     assert errors(response), "error text is missing"
+
+
+@pytest.mark.parametrize(
+    "param, value",
+    [("orientation", INVALID_ORIENTATION), ("color", INVALID_COLOR)],
+    ids=["orientation", "color"],
+)
+@allure.title("Unknown {param} value '{value}' returns 400 that names the parameter")
+def test_invalid_filter_value(api, param, value):
+    response = api.search_photos("street", **{param: value})
+
+    assert response.status_code == 400
+    assert any(param in error for error in errors(response)), f"errors: {errors(response)}"
+
+
+# order_by is not validated, unlike orientation and color. See OBSERVATIONS.md #7.
+@allure.title("Unknown order_by value '{value}' is ignored and photos are returned")
+@pytest.mark.parametrize("value", [INVALID_ORDER_BY], ids=["random"])
+def test_invalid_order_by_is_ignored(api, value):
+    response = api.search_photos("street", order_by=value)
+
+    assert response.status_code == 200
+    assert SearchResult.model_validate(response.json()).results
+
+
+# page is not validated. See OBSERVATIONS.md #8.
+@allure.title("page=0 is accepted and photos are returned")
+def test_page_zero(api):
+    response = api.search_photos("street", page=0)
+
+    assert response.status_code == 200
+    assert SearchResult.model_validate(response.json()).results
+
+
+# per_page is not validated: 0 gives the default 10 photos, a negative value gives 1. See OBSERVATIONS.md #8.
+@pytest.mark.parametrize("per_page, expected", [(0, 10), (-5, 1)], ids=["zero", "negative"])
+@allure.title("per_page={per_page} is accepted and returns {expected} photos")
+def test_per_page_not_positive(api, per_page, expected):
+    response = api.search_photos("street", per_page=per_page)
+
+    assert response.status_code == 200
+    assert len(SearchResult.model_validate(response.json()).results) == expected

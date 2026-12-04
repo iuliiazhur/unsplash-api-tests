@@ -7,7 +7,13 @@ import pytest
 from pydantic import ValidationError
 
 from api.models import Photo
-from tests.helpers import STREET_QUERIES, exposure_seconds, is_grayish, random_query
+from tests.helpers import (
+    STREET_QUERIES,
+    exposure_seconds,
+    is_grayish,
+    random_invalid_value,
+    random_query,
+)
 
 pytestmark = allure.feature("Helpers and models (mock)")
 
@@ -88,3 +94,12 @@ def broken(field, value):
 def test_broken_photo(case, data):
     with pytest.raises(ValidationError):
         Photo.model_validate(data)
+
+
+@allure.title("random_invalid_value returns letters that are not an allowed value")
+def test_random_invalid_value():
+    valid = ["landscape", "portrait", "squarish"]
+    for _ in range(20):
+        value = random_invalid_value(valid)
+        assert value not in valid
+        assert value.isalpha() and value.islower() and len(value) == 8

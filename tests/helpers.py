@@ -7,6 +7,7 @@ TEST_SEED=<seed> repeats the same choice.
 
 import os
 import random
+import string
 import time
 
 SEED = int(os.getenv("TEST_SEED") or time.time_ns() % 1_000_000)
@@ -34,6 +35,14 @@ def random_query():
 
 def random_item(items):
     return rnd.choice(items)
+
+
+def random_invalid_value(valid_values, length=8):
+    """Random lowercase letters that are not one of `valid_values`, for negative tests."""
+    while True:
+        value = "".join(rnd.choices(string.ascii_lowercase, k=length))
+        if value not in valid_values:
+            return value
 
 
 def random_items(items, count):

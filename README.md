@@ -20,7 +20,7 @@ their main color must be gray. Camera settings must be realistic.
 | Photographer | profile matches the photo author, all photos in the list belong to this photographer |
 | Random photos | one photo vs list, `count` boundaries (5, 30, 31, 100), orientation |
 | Access | wrong key, no key, rate limit headers |
-| Negative | unknown photo, unknown photographer, missing query, count above maximum |
+| Negative | unknown photo, unknown photographer, missing query, count above maximum, unknown `orientation` / `color` / `order_by` values, `page=0`, `per_page` 0 and negative |
 
 Response structure is checked with Pydantic models ([api/models.py](api/models.py)).
 
@@ -38,6 +38,8 @@ What the tests found about the API. Details are in [OBSERVATIONS.md](OBSERVATION
 - `order_by=latest` does not return photos sorted by `created_at` (#2).
 - Identical requests seem to be cached: they do not lower `X-Ratelimit-Remaining` (#4), and after the limit is used up the same request still passes while new ones fail (#5).
 - When the limit is used up, the API returns 403 with the text "Rate Limit Exceeded", not 429 (#6).
+- An unknown `order_by` value is silently ignored (200), while unknown `orientation` and `color` values return 400 (#7).
+- `page` and `per_page` are not validated: `page=0` and `page=-1` work, `per_page=0` gives the default 10 photos and `per_page=-5` gives 1 photo (#8).
 
 ## Stack
 
@@ -82,7 +84,7 @@ pytest -m live      # real API
 
 4. Report (needs [Allure](https://allurereport.org/docs/install/)): `allure serve allure-results`
 
-**Note:** a new Unsplash app allows 50 requests per hour. One full run uses about 30,
+**Note:** a new Unsplash app allows 50 requests per hour. One full run uses 36 to 38,
 so run the live tests not more than once an hour. If the limit is used up, the run stops at the first
 rate limit error instead of failing every remaining test with the same error.
 
